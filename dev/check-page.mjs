@@ -78,7 +78,10 @@ try {
         const whatif = (document.getElementById('wOut') || {}).innerText || '';
         const steps = document.querySelectorAll('#dSteps li').length;
         const luck = document.querySelectorAll('#luckChart .bar').length;
-        return JSON.stringify({ rows, trust: trust.slice(0, 60), derive, counter: counter.slice(0, 60), whatif: whatif.slice(0, 80), steps, luck });
+        const peers = document.querySelectorAll('#dPeers tbody tr').length;
+        const watchRows = document.querySelectorAll('#watchTable tbody tr').length;
+        const lanes = document.querySelectorAll('#coverGrid .cover-cell').length;
+        return JSON.stringify({ rows, trust: trust.slice(0, 60), derive, counter: counter.slice(0, 60), whatif: whatif.slice(0, 80), steps, luck, peers, watchRows, lanes });
       })()`,
       returnByValue: true,
     });
@@ -87,6 +90,8 @@ try {
     let fail = errs.length > 0;
     if (info.rows === 0) fail = true;
     if (view.startsWith('#p=') && (info.derive === 0 || info.steps === 0)) fail = true;
+    if (view.startsWith('#p=') && info.peers < 3) fail = true;
+    if (!view && (info.watchRows !== 40 || info.lanes !== 5)) fail = true;
     if (view.startsWith('#verdict=') && info.rows >= 198) fail = true;
     if (fail) problems++;
     console.log(`${fail ? 'FAIL' : 'PASS'}  view '${view || '(board)'}' — ${JSON.stringify(info)}${errs.length ? ' ERRORS: ' + errs.slice(0, 3).join(' | ') : ''}`);

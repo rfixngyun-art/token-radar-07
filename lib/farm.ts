@@ -1,4 +1,4 @@
-// radar-6: the farm plan. What a reader does, what it costs, what it earns.
+// radar-8: the farm plan. What a reader does, what it costs, what it earns.
 //
 // Every ranked protocol gets a ten-step plan with a day, an action, a gas
 // cost, a time and a transaction count, and a verdict priced against the
@@ -20,7 +20,7 @@ export const FARM = {
   assumedWallets: 3000,
   timeValueUsdPerHour: 15,
   tbillRate: 0.045,
-  modelVersion: 'radar-7',
+  modelVersion: 'radar-8',
 };
 
 /** Stated gas for one transaction on a chain, in whole dollars or cents. */

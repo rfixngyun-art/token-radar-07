@@ -1,4 +1,4 @@
-// radar-6: the fitted value. How much would a token be worth, from size alone?
+// radar-8: the fitted value. How much would a token be worth, from size alone?
 //
 // The board's fitted value is a curve through the traded tokens: log10 of
 // market cap against log10 of TVL, with one bend. The curve is the shape

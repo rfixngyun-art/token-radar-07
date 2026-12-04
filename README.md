@@ -1,8 +1,8 @@
 # Token Radar — the board you can check
 
 [![make.fun · token-radar-01](https://make.fun/badge/token-radar-01.svg)](https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
-[![rank](https://make.fun/badge/token-radar-01/rfixngyun-art/token-radar-06/rank.svg)](https://make.fun/bounty/token-radar-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
-[![reward](https://make.fun/badge/token-radar-01/rfixngyun-art/token-radar-06/reward.svg)](https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
+[![rank](https://make.fun/badge/token-radar-01/rfixngyun-art/token-radar-07/rank.svg)](https://make.fun/bounty/token-radar-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
+[![reward](https://make.fun/badge/token-radar-01/rfixngyun-art/token-radar-07/reward.svg)](https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
 
 A radar for pre-token protocols: 198 ranked, from a sealed snapshot of 758
 DeFi protocols. The board ranks by implied value — the fitted value times the
@@ -49,6 +49,21 @@ you to trust it. This one does not ask. It is the board you can check:
   tier; what rises is the T-bill return, the bar the plan has to beat. The
   board names the cheapest deposit whose net still beats parking that same
   capital (132 of 198 rows farm at $100; 66 beat the T-bill at no tier).
+- **Nearest priced peers, in every detail view.** The derivation shows the
+  curve's arithmetic term by term, but arithmetic is not the evidence — the
+  evidence is the priced protocols behind the value. Every detail view now
+  lists the five traded protocols nearest the row in size (same category
+  first, then closest TVL), with their TVL, market cap and mcap/TVL, so
+  the market's own multiple at that size sits next to the fitted multiple.
+  The peers come from the same 128 priced tokens the curve learns from;
+  they are display only, never fed back into the model.
+- **Watchlist first, named lanes.** The snapshot names 40 protocols to
+  watch, and the board opens with them as a view of their own, ranked by
+  implied value. The 758 protocols sit in four named lanes — the board,
+  set aside, live priced, live unpriced — each with its farmable count:
+  87 farmable on the board, 0 in the other lanes, because only the board
+  carries farm plans and the other lanes already have a token or are
+  derivatives of one. The 0 is stated, not hidden.
 - **A fit report with teeth.** Every value term and every odds feature set
   the model tried is listed with its blind-test numbers and why it was kept
   or dropped — including a noise control, which fails as a control must.

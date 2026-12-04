@@ -1,4 +1,4 @@
-// radar-6: the board itself. The snapshot, the fitted value and the launch
+// radar-8: the board itself. The snapshot, the fitted value and the launch
 // odds come in; a ranked board of 198 protocols comes out, each row carrying
 // the number a judge would need to check it: the fitted value, the odds, the
 // expected airdrop, the costed farm plan, and — new in this build — the
@@ -49,6 +49,16 @@ import { leastSquares } from './math.ts';
 export { FARM };
 
 /** One ranked row, with everything the dashboard shows for it. */
+export interface Peer {
+  slug: string;
+  name: string;
+  tvl: number;
+  mcap: number;
+  /** mcap / TVL: the market's own multiple at this size. */
+  ratio: number;
+}
+
+/** One ranked row, with everything the dashboard shows for it. */
 export interface RankRow {
   rank: number;
   slug: string;
@@ -88,6 +98,8 @@ export interface RankRow {
   rankHi: number;
   probTop10: number;
   probTop50: number;
+  /** The nearest priced peers: the traded protocols nearest this row in size. */
+  peers: Peer[];
   watch: boolean;
   steps: string[];
   derivation: DerivationLine[];
@@ -264,6 +276,40 @@ export function jointRankRanges(
   return out;
 }
 
+/**
+ * The nearest priced peers of a row: the traded protocols nearest this row
+ * in size, same category first, then closest TVL in log10. The peers come
+ * from the value pool — the 128 traded tokens the curve learns from — so
+ * they are the actual priced protocols behind the fitted value: the curve
+ * says a protocol of this size is worth the fitted value, and these are
+ * the priced protocols nearest that size, with the market's own mcap/TVL
+ * multiple at each. Pure display: the peers are never fed back into the
+ * curve or the odds, so no number on the board moves. Deterministic: the
+ * sort breaks ties by slug.
+ */
+export function nearestPeers(doc: Snapshot, row: RankRow, count = 5): Peer[] {
+  const pool = poolOf(doc);
+  const logTvl = log10(row.tvl);
+  const scored = pool.map((p) => ({
+    p,
+    sameCategory: row.category !== null && p.category === row.category,
+    dist: Math.abs(log10(p.tvl) - logTvl),
+  }));
+  scored.sort(
+    (a, b) =>
+      (a.sameCategory === b.sameCategory ? 0 : a.sameCategory ? -1 : 1) ||
+      a.dist - b.dist ||
+      (a.p.slug < b.p.slug ? -1 : 1),
+  );
+  return scored.slice(0, count).map(({ p }) => ({
+    slug: p.slug,
+    name: p.name,
+    tvl: p.tvl,
+    mcap: p.mcap!,
+    ratio: p.mcap! / p.tvl,
+  }));
+}
+
 /** The ranked rows from the snapshot and the two fitted models, before the bootstrap. */
 export function baseRows(doc: Snapshot, value: ValueFit, oddsModel: OddsFit): RankRow[] {
   const byCategory = categoryTvls(oddsPoolOf(doc));
@@ -316,6 +362,7 @@ export function baseRows(doc: Snapshot, value: ValueFit, oddsModel: OddsFit): Ra
       rankHi: 0,
       probTop10: 0,
       probTop50: 0,
+      peers: [],
       watch: doc.watchlist.includes(p.slug),
       steps: plan.map(renderStep),
       derivation: [],
@@ -538,6 +585,7 @@ export function buildBoard(doc: Snapshot, value: ValueFit, oddsModel: OddsFit): 
     row.probTop50 = range.p50;
     row.impliedLo = range.impliedLo;
     row.impliedHi = range.impliedHi;
+    row.peers = nearestPeers(doc, row);
     row.derivation = deriveRow(doc, row, rows.length, value, oddsModel, ranges);
     row.counterfactuals = counterfactualsFor(doc, row, rows, value, oddsModel);
   }

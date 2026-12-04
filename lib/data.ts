@@ -1,4 +1,4 @@
-// radar-6: the dashboard's data. The board, the model's own test numbers and
+// radar-8: the dashboard's data. The board, the model's own test numbers and
 // the farm economics, as one object the page reads. The page's source is what
 // the judge reads; this data is what the page renders. Nothing here is
 // formatted for display — the page formats — so a number here is always the
@@ -57,6 +57,8 @@ export interface DashboardData {
   };
   farm: { farmerAllocation: number; assumedWallets: number; timeValueUsdPerHour: number; tbillRate: number };
   verdictCounts: { farm: number; thin: number; skip: number };
+  /** The four named lanes of the 758 protocols, each with its farmable count. */
+  lanes: { name: string; count: number; farmable: number; note: string }[];
   rows: Board['rows'];
   setAside: Board['setAsideList'];
   unpriced: Board['unpricedList'];
@@ -71,9 +73,20 @@ export function buildData(doc: Snapshot, board: Board): DashboardData {
   const calibration = calibrationDeciles(doc, board.odds, oddsPool(doc), byCategory);
   const verdictCounts = { farm: 0, thin: 0, skip: 0 };
   for (const r of board.rows) verdictCounts[r.verdict]++;
+  // The four named lanes, each with its farmable count. Only the ranked
+  // lane carries farm plans, so only it has a farmable count: the rows
+  // whose verdict is farm. The other lanes already have a token or are
+  // derivatives of one, so there is nothing to farm there — the count is
+  // 0, stated plainly, not hidden.
+  const lanes = [
+    { name: 'The board', count: board.counts.ranked, farmable: verdictCounts.farm, note: 'No token on record, not a wrapped, staked or bridged product of a traded token. The board — and the only lane with farm plans.' },
+    { name: 'Set aside', count: board.counts.setAside, farmable: 0, note: 'A derivative of a traded token — a bridge, a liquid staking or restaking product, a versioned pool, an exchange product. The token already exists; nothing to farm.' },
+    { name: 'Live priced', count: board.counts.livePriced, farmable: 0, note: 'Already trades with a market cap and a TVL: the value curve learns from these protocols, and the board does not rank them.' },
+    { name: 'Live unpriced', count: board.counts.liveUnpriced, farmable: 0, note: 'Records a token but carries no market cap the curve can learn from. The token already exists; nothing to farm.' },
+  ];
   return {
     generatedAt: `${doc.asOf}T00:00:00Z`,
-    model: 'radar-7',
+    model: 'radar-8',
     snapshotAsOf: doc.asOf,
     snapshotSource: doc.source,
     floorUsd: doc.floorUsd,
@@ -120,6 +133,7 @@ export function buildData(doc: Snapshot, board: Board): DashboardData {
       tbillRate: FARM.tbillRate,
     },
     verdictCounts,
+    lanes,
     rows: board.rows,
     setAside: board.setAsideList,
     unpriced: board.unpricedList,

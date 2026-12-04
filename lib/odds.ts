@@ -1,4 +1,4 @@
-// radar-6: the launch odds. How often do protocols that look like this one
+// radar-8: the launch odds. How often do protocols that look like this one
 // have a token?
 //
 // A logistic model on the 442 genuine protocols — every protocol that is not

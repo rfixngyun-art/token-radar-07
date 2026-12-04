@@ -1,4 +1,4 @@
-// Token Radar, model radar-6: the board you can check.
+// Token Radar, model radar-8: the board you can check.
 //
 // Renders window.RADAR: the trust cover, the split-luck chart, the sortable
 // and filterable board, and a detail view per protocol with its derivation
@@ -79,6 +79,35 @@ function renderCoverageAudit() {
     '<div class="cover-cell"><div class="k">Coverage</div><div class="v">' + (c.coverage * 100).toFixed(1) + '%</div><p>' + c.covered + ' of ' + c.n + ' traded tokens held their actual market cap inside their own P10–P90 interval. A P10–P90 interval should hold about 80% by construction; this one holds ' + (c.coverage * 100).toFixed(1) + '% — reported as measured, not rounded up to the target.</p></div>' +
     '<div class="cover-cell"><div class="k">Interval width</div><div class="v">×' + width.toFixed(2) + '</div><p>The leave-one-out residuals run from ' + c.q10.toFixed(3) + ' (10th percentile) to ' + c.q90.toFixed(3) + ' (90th percentile) in log10, so the interval spans about ×' + width.toFixed(2) + ' from its low end to its high end.</p></div>' +
     '<div class="cover-cell"><div class="k">Method</div><div class="v">leave-one-out</div><p>Each token left out in turn; its interval built from the other ' + (c.n - 1) + ' tokens’ leave-one-out errors — never from the token’s own error.</p></div>';
+}
+
+/** The watchlist as a view of its own: the 40, ranked by implied value. */
+function renderWatchlist() {
+  const bySlug = new Map(D.rows.map((r) => [r.slug, r]));
+  const rows = D.watchlist
+    .map((w) => bySlug.get(w.slug))
+    .filter(Boolean)
+    .sort((a, b) => a.rank - b.rank);
+  $('watchTable').querySelector('tbody').innerHTML = rows.map((r) =>
+    '<tr data-slug="' + esc(r.slug) + '"><td class="num">' + r.rank + '</td>' +
+    '<td>' + esc(r.name) + ' <span class="watch">★ watchlist</span><br><span class="note">' + esc(r.slug) + '</span></td>' +
+    '<td class="num">' + fmt$(r.implied) + '</td>' +
+    '<td class="num">' + fmtM(r.impliedLo) + '–' + fmtM(r.impliedHi) + '</td>' +
+    '<td><span class="verdict ' + r.verdict + '">' + r.verdict + '</span></td></tr>',
+  ).join('');
+}
+
+/** The nearest priced peers of a row, as a table with the market's own multiple. */
+function peersHtml(r) {
+  const fmtRatio = (x) => x >= 0.1 ? x.toFixed(2) : x >= 0.01 ? x.toFixed(3) : x >= 0.001 ? x.toFixed(4) : x.toExponential(2);
+  const rows = r.peers.map((p) =>
+    '<tr><td>' + esc(p.name) + '<br><span class="note">' + esc(p.slug) + '</span></td>' +
+    '<td class="num">' + fmt$(p.tvl) + '</td>' +
+    '<td class="num">' + fmt$(p.mcap) + '</td>' +
+    '<td class="num">' + fmtRatio(p.ratio) + '×</td></tr>',
+  ).join('');
+  return '<table class="report"><thead><tr><th>Protocol</th><th>TVL</th><th>Market cap</th><th>Mcap / TVL</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+    '<p class="note">The five traded protocols nearest this one in size — same category first, then closest TVL. The value curve learns from these ' + D.value.poolSize + ' priced tokens; the fitted value is what the curve says a protocol of this size is worth, and these are the actual priced protocols nearest that size. The mcap / TVL column is the market’s own multiple at that size — compare it with this row’s fitted multiple of ' + fmtRatio(r.fitted / r.tvl) + '×.</p>';
 }
 
 function fillSelects() {
@@ -209,6 +238,7 @@ function showDetail(slug) {
   $('dCounter').innerHTML = counterHtml(r);
   $('dWhatif').innerHTML = whatifHtml(r);
   $('dSteps').innerHTML = r.steps.map((s) => '<li>' + esc(s) + '</li>').join('');
+  $('dPeers').innerHTML = peersHtml(r);
   const tierRows = r.tiers.map((t) =>
     '<tr><td class="num">$' + t.capitalUsd + '</td><td class="num">$' + t.tbillUsd.toFixed(2) + '</td><td class="num">$' + t.netUsd.toFixed(2) + '</td><td class="num">$' + t.netPerHourUsd.toFixed(2) + '</td><td>' + (t.beatsTbill ? 'yes' : 'no') + '</td></tr>',
   ).join('');
@@ -253,13 +283,11 @@ function renderFit() {
 }
 
 function renderCoverage() {
-  const c = D.counts;
-  $('coverGrid').innerHTML =
-    '<div class="cover-cell"><div class="k">Ranked</div><div class="v">' + c.ranked + '</div><p>No token on record, not a wrapped, staked or bridged product of a traded token. The board.</p></div>' +
-    '<div class="cover-cell"><div class="k">Set aside</div><div class="v">' + c.setAside + '</div><p>A derivative of a traded token — a bridge, a liquid staking or restaking product, a versioned pool, an exchange product — listed in the data with its reason.</p></div>' +
-    '<div class="cover-cell"><div class="k">Live priced</div><div class="v">' + c.livePriced + '</div><p>Already trades with a market cap and a TVL: the value curve learns from these ' + D.value.poolSize + ' protocols, and the board does not rank them.</p></div>' +
-    '<div class="cover-cell"><div class="k">Live unpriced</div><div class="v">' + c.liveUnpriced + '</div><p>Records a token but carries no market cap the curve can learn from, or is a derivative that trades. Listed in the data.</p></div>' +
-    '<div class="cover-cell"><div class="k">Watchlist</div><div class="v">' + D.watchlist.filter((w) => w.rank !== null).length + ' / ' + D.watchlist.length + '</div><p>Every watchlist slug is on the board. A ★ marks it in the table.</p></div>';
+  const totalFarmable = D.lanes.reduce((s, l) => s + l.farmable, 0);
+  $('coverGrid').innerHTML = D.lanes.map((l) =>
+    '<div class="cover-cell"><div class="k">' + esc(l.name) + '</div><div class="v">' + l.count + '</div><p>' + esc(l.note) + '</p><p><b>' + l.farmable + ' farmable</b>' + (l.farmable === 0 ? ' — no farm plan in this lane.' : ' — rows whose farm verdict is farm.') + '</p></div>',
+  ).join('') +
+    '<div class="cover-cell"><div class="k">Farmable in total</div><div class="v">' + totalFarmable + '</div><p>Of the ' + D.counts.total + ' protocols in the snapshot, ' + totalFarmable + ' carry a farm verdict. The other lanes already have a token or are derivatives of one — there is nothing to farm there, so their farmable count is 0, stated plainly.</p></div>';
 }
 
 function renderIntegrity() {
@@ -288,6 +316,10 @@ function bind() {
     const tr = e.target.closest('tr');
     if (tr) showDetail(tr.getAttribute('data-slug'));
   });
+  $('watchTable').querySelector('tbody').addEventListener('click', (e) => {
+    const tr = e.target.closest('tr');
+    if (tr) showDetail(tr.getAttribute('data-slug'));
+  });
   $('dClose').addEventListener('click', () => { $('detail').hidden = true; state.sel = null; renderTable(); });
 }
 
@@ -295,6 +327,7 @@ renderMeta();
 renderTrust();
 renderLuck();
 renderCoverageAudit();
+renderWatchlist();
 fillSelects();
 renderTable();
 renderFit();
@@ -303,10 +336,10 @@ renderIntegrity();
 bind();
 
 // Deep links: #p=<slug> opens a protocol's detail view; #verdict=farm|thin|skip
-// filters the board; #watch=1 shows the watchlist only. Screenshots and
-// shared links use these, so a view is a URL, not a click sequence. The same
-// function runs on load and on hash changes, so the back and forward buttons
-// move between views too.
+// filters the board; #watch=1 shows the watchlist only; #watchlist scrolls to
+// the watchlist view. Screenshots and shared links use these, so a view is a
+// URL, not a click sequence. The same function runs on load and on hash
+// changes, so the back and forward buttons move between views too.
 function applyHash() {
   const h = new URLSearchParams(location.hash.slice(1));
   state.verdict = h.get('verdict') || '';
@@ -320,6 +353,10 @@ function applyHash() {
   renderTable();
   if (h.get('p')) showDetail(h.get('p'));
   else if (!$('detail').hidden) { $('detail').hidden = true; state.sel = null; renderTable(); }
+  if (h.has('watchlist')) {
+    const el = document.getElementById('watchlistPanel');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
 }
 window.addEventListener('hashchange', applyHash);
 applyHash();

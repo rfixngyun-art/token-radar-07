@@ -1,4 +1,4 @@
-// Token Radar, model radar-7 (Node 22, standard library only).
+// Token Radar, model radar-8 (Node 22, standard library only).
 //
 // Reads the sealed snapshot, fits the size curve and the launch odds on the
 // snapshot's own traded protocols, ranks every rankable pre-token protocol by
@@ -90,6 +90,13 @@ function run(): void {
     rank_hi: r.rankHi,
     prob_top10: Math.round(r.probTop10 * 1000) / 1000,
     prob_top50: Math.round(r.probTop50 * 1000) / 1000,
+    peers: r.peers.map((p) => ({
+      slug: p.slug,
+      name: p.name,
+      tvl_usd: p.tvl,
+      mcap_usd: p.mcap,
+      mcap_per_tvl: Math.round(p.ratio * 1e6) / 1e6,
+    })),
     verdict: r.verdict,
     gas_stable: r.gasStable,
     min_capital_usd: r.minCapitalUsd,

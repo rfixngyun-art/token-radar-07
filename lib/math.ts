@@ -1,4 +1,4 @@
-// radar-6: the small numeric toolkit. Nothing here knows about protocols;
+// radar-8: the small numeric toolkit. Nothing here knows about protocols;
 // it solves linear systems, fits least squares, and scores errors. Every
 // number the board prints that comes from a fit passes through these
 // functions, so a reader who wants to check the arithmetic starts here.

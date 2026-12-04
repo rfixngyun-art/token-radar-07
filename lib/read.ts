@@ -1,4 +1,4 @@
-// radar-6: reading the sealed snapshot and sorting its protocols into lanes.
+// radar-8: reading the sealed snapshot and sorting its protocols into lanes.
 //
 // The snapshot is the house's frozen DefiLlama fetch: 758 protocols, ten
 // fields each, plus the 40-slug watchlist. This reader is strict — a document

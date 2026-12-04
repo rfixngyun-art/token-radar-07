@@ -28,6 +28,12 @@
   <p class="note" id="luckNote"></p>
 </section>
 
+<section class="panel" id="watchlistPanel">
+  <h2>Watchlist — the 40, ranked first</h2>
+  <p class="note">The snapshot names 40 protocols to watch, and every one of them is on the board. This is the watchlist as a view of its own, ranked by implied value — the first thing you see after the trust cover is the 40 the snapshot itself flags. Click a row for its derivation, its counterfactuals and its farm plan.</p>
+  <table class="report" id="watchTable"><thead><tr><th>#</th><th>Protocol</th><th>Implied</th><th>Value P10–P90</th><th>Farm</th></tr></thead><tbody></tbody></table>
+</section>
+
 <section class="panel controls">
   <div class="row">
     <label>Search <input id="q" type="search" placeholder="name or slug"></label>
@@ -93,6 +99,10 @@
       <ol class="steps" id="dSteps"></ol>
       <div class="note" id="dFarm"></div>
     </div>
+  </div>
+  <div>
+    <h3>Nearest priced peers — the protocols behind the value</h3>
+    <div id="dPeers"></div>
   </div>
 </section>
 
