@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Radar — the board you can check</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Token Radar <span class="tag">the board you can check</span></h1>
+    <p class="sub">Every pre-token protocol in the snapshot, ranked by implied value — and every number on the board carries its own derivation, so you can check it by hand.</p>
+  </div>
+  <div class="meta" id="meta"></div>
+</header>
+
+<section class="panel trust" id="trust">
+  <h2>Trust cover — read this before the board</h2>
+  <div class="trust-grid" id="trustGrid"></div>
+  <p class="honest" id="honestLine"></p>
+</section>
+
+<section class="panel">
+  <h2>How lucky is the headline number?</h2>
+  <p class="note">The fitted value's blind miss is reported as one number — x3.38 leave-one-out. One number can be luck. So the same curve was fitted and tested on <b id="luckDraws"></b> random 80/20 splits of the traded tokens. This is the whole distribution, not the best split.</p>
+  <div class="chart" id="luckChart"></div>
+  <p class="note" id="luckNote"></p>
+</section>
+
+<section class="panel controls">
+  <div class="row">
+    <label>Search <input id="q" type="search" placeholder="name or slug"></label>
+    <label>Verdict
+      <select id="verdict"><option value="">all</option><option value="farm">farm</option><option value="thin">thin</option><option value="skip">skip</option></select>
+    </label>
+    <label>Chain
+      <select id="chain"><option value="">all chains</option></select>
+    </label>
+    <label>Category
+      <select id="category"><option value="">all categories</option></select>
+    </label>
+    <label class="check"><input id="watchOnly" type="checkbox"> watchlist only</label>
+    <label class="check"><input id="top50Only" type="checkbox"> top 50 only</label>
+    <span class="count" id="count"></span>
+  </div>
+</section>
+
+<section class="panel">
+  <table id="board">
+    <thead>
+      <tr>
+        <th data-sort="rank">#</th>
+        <th data-sort="name">Protocol</th>
+        <th data-sort="category">Category</th>
+        <th data-sort="tvl">TVL</th>
+        <th data-sort="fitted">Fitted</th>
+        <th data-sort="odds">Odds</th>
+        <th data-sort="implied">Implied</th>
+        <th data-sort="impliedLo">Value P10–P90</th>
+        <th data-sort="expected">Airdrop</th>
+        <th data-sort="verdict">Farm</th>
+        <th data-sort="rankHi">Range</th>
+      </tr>
+    </thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <p class="note">Click a row for its derivation, its counterfactuals and its farm plan. Click a column header to sort. The rank range is the 5th–95th percentile of the row's rank over 100 joint bootstraps of both models. The value P10–P90 is the 10th–90th percentile of the row's implied value over the same 100 draws.</p>
+</section>
+
+<section class="panel">
+  <h2>Value-interval coverage audit — does the interval actually hold?</h2>
+  <p class="note">A P10–P90 interval that never gets checked is a decoration. So the interval was audited on the traded tokens themselves: each of the 128 was left out in turn, the curve was fitted on the other 127, and the interval was built from the other 127 leave-one-out errors — never from the token's own error. The number below is the share whose actual market cap fell inside its own interval.</p>
+  <div class="cover-grid" id="coverageAudit"></div>
+</section>
+
+<section class="panel detail" id="detail" hidden>
+  <div class="detail-head">
+    <h2 id="dName"></h2>
+    <button id="dClose" type="button">Close</button>
+  </div>
+  <div class="detail-grid">
+    <div>
+      <h3>Derivation — recompute every number by hand</h3>
+      <ol class="derive" id="dDerive"></ol>
+      <h3>What would change this rank?</h3>
+      <div id="dCounter"></div>
+    </div>
+    <div>
+      <h3>What-if simulator — move the inputs, watch the rank</h3>
+      <div id="dWhatif"></div>
+      <h3>Farm plan — 10 steps, costed</h3>
+      <ol class="steps" id="dSteps"></ol>
+      <div class="note" id="dFarm"></div>
+    </div>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Fit report — every term the model tried, and what the blind tests said</h2>
+  <h3>Value terms</h3>
+  <table class="report" id="valueTerms"><thead><tr><th>Term</th><th>Leave-one-out</th><th>Walk-forward</th><th>5-fold</th><th>Kept?</th><th>Why</th></tr></thead><tbody></tbody></table>
+  <h3>Launch-odds feature sets</h3>
+  <table class="report" id="oddsSets"><thead><tr><th>Feature set</th><th>Split A</th><th>Split B</th><th>Split C</th><th>Kept?</th><th>Why</th></tr></thead><tbody></tbody></table>
+  <h3>Odds calibration — predicted vs actual, by decile</h3>
+  <div class="chart" id="calChart"></div>
+  <h3>Odds weights</h3>
+  <table class="report" id="oddsWeights"><thead><tr><th>Term</th><th>Weight</th></tr></thead><tbody></tbody></table>
+</section>
+
+<section class="panel">
+  <h2>Coverage — what the board leaves out, and why</h2>
+  <div class="cover-grid" id="coverGrid"></div>
+</section>
+
+<footer class="panel integrity" id="integrity"></footer>
+
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

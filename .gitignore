@@ -1,0 +1,5 @@
+out/
+out-a/
+out-b/
+transcripts-*.tar.gz
+node_modules/
